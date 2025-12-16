@@ -13,6 +13,8 @@ Flappy Kiro is a browser-based endless scrolling game where players control a gh
 - **Score_System**: The tracking and display system for current score and high score
 - **Game_Canvas**: The HTML5 canvas element where the game is rendered
 - **Input_Handler**: The system that processes user input for controlling the ghost character
+- **Configuration_System**: The centralized system that manages game parameters, constants, and settings
+- **Audio_System**: The system that manages sound effects and audio playback for game events
 
 ## Requirements
 
@@ -46,11 +48,11 @@ Flappy Kiro is a browser-based endless scrolling game where players control a gh
 
 #### Acceptance Criteria
 
-1. WHEN the Ghost_Character intersects with any pipe, THE Collision_System SHALL trigger a game over state
-2. WHEN the Ghost_Character touches the top or bottom screen boundaries, THE Collision_System SHALL trigger a game over state
+1. WHEN the Ghost_Character circular collision bounds intersect with any pipe rectangular bounds, THE Collision_System SHALL trigger a game over state
+2. WHEN the Ghost_Character circular collision bounds intersect with ground or ceiling rectangular boundaries, THE Collision_System SHALL trigger a game over state
 3. WHEN a collision is detected, THE Game_Engine SHALL immediately stop the game loop and display game over state
 4. WHEN the Ghost_Character passes through a pipe gap successfully, THE Collision_System SHALL register a successful passage
-5. WHILE collision detection runs, THE Collision_System SHALL check intersections every frame for accuracy
+5. WHILE collision detection runs, THE Collision_System SHALL use precise geometric algorithms for circle-rectangle intersection testing
 
 ### Requirement 4
 
@@ -70,7 +72,7 @@ Flappy Kiro is a browser-based endless scrolling game where players control a gh
 
 #### Acceptance Criteria
 
-1. WHEN the game renders, THE Game_Canvas SHALL display the ghost character as a white sprite with simple design
+1. WHEN the game renders, THE Game_Canvas SHALL display the ghost character using the ghosty.png sprite from the assets folder
 2. WHEN pipes are rendered, THE Game_Canvas SHALL draw them as solid green rectangles with consistent styling
 3. WHEN the background renders, THE Game_Canvas SHALL display a light blue color reminiscent of classic arcade games
 4. WHEN animations play, THE Game_Engine SHALL maintain smooth 60 FPS rendering for fluid movement
@@ -99,3 +101,39 @@ Flappy Kiro is a browser-based endless scrolling game where players control a gh
 3. WHEN the game runs, THE Input_Handler SHALL respond to both mouse clicks and keyboard input
 4. WHEN assets load, THE Game_Engine SHALL handle loading states gracefully without blocking gameplay
 5. WHILE the game operates, THE Game_Engine SHALL manage memory efficiently to prevent browser slowdown
+
+### Requirement 8
+
+**User Story:** As a player, I want precise collision detection, so that the game feels fair and responsive to my actions.
+
+#### Acceptance Criteria
+
+1. WHEN detecting ghost collisions, THE Collision_System SHALL use circular collision bounds centered on the ghost sprite
+2. WHEN detecting pipe collisions, THE Collision_System SHALL use rectangular collision bounds for upper and lower pipe sections
+3. WHEN detecting boundary collisions, THE Collision_System SHALL use rectangular bounds for ground, ceiling, and wall detection
+4. WHEN performing collision calculations, THE Collision_System SHALL implement accurate circle-rectangle intersection algorithms
+5. WHILE collision detection operates, THE Collision_System SHALL maintain consistent collision bounds relative to sprite positions
+
+### Requirement 9
+
+**User Story:** As a developer, I want to easily modify game parameters and constants, so that I can tune gameplay mechanics and test different configurations.
+
+#### Acceptance Criteria
+
+1. WHEN the game initializes, THE Configuration_System SHALL load parameters from a structured configuration file
+2. WHEN configuration values are invalid or missing, THE Configuration_System SHALL use validated default values
+3. WHEN game systems access parameters, THE Configuration_System SHALL provide type-safe access to all configuration values
+4. WHEN configuration is updated, THE Configuration_System SHALL validate all values are within acceptable ranges
+5. WHILE the game runs, THE Configuration_System SHALL allow runtime parameter updates for development and testing
+
+### Requirement 10
+
+**User Story:** As a player, I want audio feedback for game actions, so that I have a more engaging and responsive gaming experience.
+
+#### Acceptance Criteria
+
+1. WHEN the ghost jumps, THE Audio_System SHALL play the jump sound effect from assets/jump.wav
+2. WHEN the game ends due to collision, THE Audio_System SHALL play the game over sound from assets/game_over.wav
+3. WHEN audio files fail to load, THE Audio_System SHALL continue game operation without blocking gameplay
+4. WHEN the player interacts with audio controls, THE Audio_System SHALL allow muting and volume adjustment
+5. WHILE audio plays, THE Audio_System SHALL manage multiple sound instances without performance degradation
