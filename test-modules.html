@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Test</title>
+</head>
+<body>
+    <h1>Module Loading Test</h1>
+    <div id="status">Loading...</div>
+    
+    <script type="module">
+        try {
+            console.log('Starting module test...');
+            
+            // Test loading Vector2D
+            const { Vector2D } = await import('./dist/utils/Vector2D.js');
+            console.log('✅ Vector2D loaded successfully');
+            
+            // Test loading GameConfig
+            const { DEFAULT_CONFIG } = await import('./dist/types/GameConfig.js');
+            console.log('✅ GameConfig loaded successfully');
+            
+            // Test loading Ghost
+            const { Ghost } = await import('./dist/entities/Ghost.js');
+            console.log('✅ Ghost loaded successfully');
+            
+            // Test loading GameEngine
+            const { GameEngine } = await import('./dist/engine/GameEngine.js');
+            console.log('✅ GameEngine loaded successfully');
+            
+            document.getElementById('status').textContent = 'All modules loaded successfully!';
+            document.getElementById('status').style.color = 'green';
+            
+        } catch (error) {
+            console.error('❌ Module loading failed:', error);
+            document.getElementById('status').textContent = 'Module loading failed: ' + error.message;
+            document.getElementById('status').style.color = 'red';
+        }
+    </script>
+</body>
+</html>

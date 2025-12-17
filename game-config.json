@@ -1,0 +1,40 @@
+{
+  "physics": {
+    "gravity": 900,
+    "jumpForce": -320,
+    "terminalVelocity": 450,
+    "ghostRadius": 20
+  },
+  "collision": {
+    "ghostCollisionRadius": 4,
+    "pipeCollisionPadding": 1,
+    "boundaryThickness": 10
+  },
+  "pipes": {
+    "speed": 140,
+    "width": 60,
+    "gapSize": 160,
+    "spacing": 320,
+    "minGapHeight": 80,
+    "maxGapHeight": 420
+  },
+  "rendering": {
+    "canvasWidth": 800,
+    "canvasHeight": 600,
+    "backgroundColor": "#87CEEB",
+    "pipeColor": "#228B22"
+  },
+  "gameplay": {
+    "targetFPS": 60,
+    "scoreIncrement": 1,
+    "startingPosition": {
+      "x": 150,
+      "y": 300
+    }
+  },
+  "assets": {
+    "ghostSprite": "kiro-introduction-starter-kit/assets/ghosty.png",
+    "jumpSound": "kiro-introduction-starter-kit/assets/jump.wav",
+    "gameOverSound": "kiro-introduction-starter-kit/assets/game_over.wav"
+  }
+}

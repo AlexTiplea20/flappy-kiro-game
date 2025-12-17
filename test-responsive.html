@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResponsiveManager Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        
+        #testCanvas {
+            border: 2px solid #ecf0f1;
+            border-radius: 5px;
+            background-color: #87CEEB;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        #info {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #34495e;
+            border-radius: 10px;
+        }
+        
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .pass { background-color: #27ae60; }
+        .fail { background-color: #e74c3c; }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <h1>ResponsiveManager Test</h1>
+    
+    <canvas id="testCanvas" width="800" height="600"></canvas>
+    
+    <div id="info">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+        
+        <h2>Controls</h2>
+        <button onclick="runTests()">Run Tests</button>
+        <button onclick="testResize()">Test Resize</button>
+        <button onclick="testCoordinates()">Test Coordinates</button>
+        
+        <h2>Browser Information</h2>
+        <div id="browserInfo"></div>
+        
+        <h2>Performance Information</h2>
+        <div id="performanceInfo"></div>
+    </div>
+
+    <script type="module">
+        import { ResponsiveManager } from './dist/managers/ResponsiveManager.js';
+        
+        // Test configuration
+        const testConfig = {
+            physics: {
+                gravity: 800,
+                jumpForce: -400,
+                terminalVelocity: 600,
+                ghostRadius: 16
+            },
+            collision: {
+                ghostCollisionRadius: 16,
+                pipeCollisionPadding: 2,
+                boundaryThickness: 10
+            },
+            pipes: {
+                speed: 200,
+                width: 80,
+                gapSize: 150,
+                spacing: 300,
+                minGapHeight: 100,
+                maxGapHeight: 400
+            },
+            rendering: {
+                canvasWidth: 800,
+                canvasHeight: 600,
+                backgroundColor: '#87CEEB',
+                pipeColor: '#228B22'
+            },
+            assets: {
+                ghostSprite: 'assets/ghosty.png',
+                jumpSound: 'assets/jump.wav',
+                gameOverSound: 'assets/game_over.wav'
+            },
+            gameplay: {
+                targetFPS: 60,
+                scoreIncrement: 1,
+                startingPosition: { x: 150, y: 300 }
+            }
+        };
+        
+        let responsiveManager;
+        
+        function addResult(test, passed, message) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-result ${passed ? 'pass' : 'fail'}`;
+            div.innerHTML = `<strong>${test}:</strong> ${passed ? 'PASS' : 'FAIL'} - ${message}`;
+            results.appendChild(div);
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        window.runTests = function() {
+            clearResults();
+            
+            try {
+                // Initialize ResponsiveManager
+                const canvas = document.getElementById('testCanvas');
+                const context = canvas.getContext('2d');
+                
+                responsiveManager = new ResponsiveManager(canvas, context, testConfig);
+                addResult('Initialization', true, 'ResponsiveManager created successfully');
+                
+                // Test browser support
+                const browserSupport = responsiveManager.getBrowserSupport();
+                addResult('Browser Support Check', true, `Canvas2D: ${browserSupport.canvas2d}, ResizeObserver: ${browserSupport.resizeObserver}`);
+                
+                // Test viewport info
+                const viewport = responsiveManager.getViewportInfo();
+                addResult('Viewport Info', viewport.width > 0 && viewport.height > 0, `${viewport.width}x${viewport.height}, DPR: ${viewport.devicePixelRatio}`);
+                
+                // Test scale info
+                const scale = responsiveManager.getScaleInfo();
+                addResult('Scale Info', scale.uniformScale > 0, `Scale: ${scale.uniformScale.toFixed(2)}x`);
+                
+                // Test device detection
+                const isMobile = responsiveManager.isMobile();
+                const isTouchEnabled = responsiveManager.isTouchEnabled();
+                addResult('Device Detection', true, `Mobile: ${isMobile}, Touch: ${isTouchEnabled}`);
+                
+                // Test performance info
+                const perfInfo = responsiveManager.getPerformanceInfo();
+                addResult('Performance Info', perfInfo.recommendedFrameRate > 0, `Recommended FPS: ${perfInfo.recommendedFrameRate}, Low Power: ${perfInfo.isLowPowerMode}`);
+                
+                // Update browser info display
+                updateBrowserInfo(browserSupport);
+                updatePerformanceInfo(perfInfo);
+                
+            } catch (error) {
+                addResult('Initialization', false, error.message);
+            }
+        };
+        
+        window.testResize = function() {
+            if (!responsiveManager) {
+                addResult('Resize Test', false, 'ResponsiveManager not initialized');
+                return;
+            }
+            
+            try {
+                responsiveManager.forceResize();
+                addResult('Force Resize', true, 'Resize triggered successfully');
+            } catch (error) {
+                addResult('Force Resize', false, error.message);
+            }
+        };
+        
+        window.testCoordinates = function() {
+            if (!responsiveManager) {
+                addResult('Coordinate Test', false, 'ResponsiveManager not initialized');
+                return;
+            }
+            
+            try {
+                // Test coordinate conversion
+                const screenCoords = { x: 400, y: 300 };
+                const gameCoords = responsiveManager.screenToGameCoordinates(screenCoords.x, screenCoords.y);
+                const backToScreen = responsiveManager.gameToScreenCoordinates(gameCoords.x, gameCoords.y);
+                
+                const accuracy = Math.abs(backToScreen.x - screenCoords.x) < 1 && Math.abs(backToScreen.y - screenCoords.y) < 1;
+                addResult('Coordinate Conversion', accuracy, `Screen(${screenCoords.x},${screenCoords.y}) -> Game(${gameCoords.x.toFixed(1)},${gameCoords.y.toFixed(1)}) -> Screen(${backToScreen.x.toFixed(1)},${backToScreen.y.toFixed(1)})`);
+            } catch (error) {
+                addResult('Coordinate Conversion', false, error.message);
+            }
+        };
+        
+        function updateBrowserInfo(browserSupport) {
+            const info = document.getElementById('browserInfo');
+            info.innerHTML = `
+                <p><strong>Canvas 2D Support:</strong> ${browserSupport.canvas2d ? '✅' : '❌'}</p>
+                <p><strong>ResizeObserver Support:</strong> ${browserSupport.resizeObserver ? '✅' : '❌'}</p>
+                <p><strong>RequestAnimationFrame Support:</strong> ${browserSupport.requestAnimationFrame ? '✅' : '❌'}</p>
+                <p><strong>DevicePixelRatio Support:</strong> ${browserSupport.devicePixelRatio ? '✅' : '❌'}</p>
+                <p><strong>User Agent:</strong> ${navigator.userAgent}</p>
+                <p><strong>Screen Resolution:</strong> ${screen.width}x${screen.height}</p>
+                <p><strong>Window Size:</strong> ${window.innerWidth}x${window.innerHeight}</p>
+            `;
+        }
+        
+        function updatePerformanceInfo(perfInfo) {
+            const info = document.getElementById('performanceInfo');
+            info.innerHTML = `
+                <p><strong>Recommended Frame Rate:</strong> ${perfInfo.recommendedFrameRate} FPS</p>
+                <p><strong>Low Power Mode:</strong> ${perfInfo.isLowPowerMode ? 'Yes' : 'No'}</p>
+                <p><strong>Memory Usage:</strong> ${perfInfo.memoryUsage ? (perfInfo.memoryUsage / 1024 / 1024).toFixed(2) + ' MB' : 'Not available'}</p>
+                <p><strong>Hardware Concurrency:</strong> ${navigator.hardwareConcurrency || 'Unknown'}</p>
+            `;
+        }
+        
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            setTimeout(runTests, 100);
+        });
+        
+        // Test resize handling
+        window.addEventListener('resize', () => {
+            if (responsiveManager) {
+                console.log('Window resized, ResponsiveManager should handle this automatically');
+            }
+        });
+    </script>
+</body>
+</html>
